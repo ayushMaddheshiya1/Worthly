@@ -29,6 +29,9 @@ export async function runDatabaseSeed() {
       email: adminEmail,
       passwordHash: adminPasswordHash,
       role: "admin",
+      adminRole: "super_admin",
+      isAdminActive: true,
+      lastAdminLogin: null,
       isEmailVerified: true,
       provider: "credentials",
       image: null,
@@ -38,6 +41,18 @@ export async function runDatabaseSeed() {
     });
     console.log("✓ Default Admin seeded: admin@worthly.com / Admin@1234");
   } else {
+    if (!existingAdmin.adminRole) {
+      await users.updateOne(
+        { _id: existingAdmin._id },
+        {
+          $set: {
+            adminRole: "super_admin",
+            isAdminActive: true,
+            updatedAt: new Date(),
+          },
+        }
+      );
+    }
     console.log("✓ Admin account already exists.");
   }
 

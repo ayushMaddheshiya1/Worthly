@@ -228,6 +228,181 @@ export const SAMPLE_PRODUCTS: (ProductCard & {
     },
     isFeatured: true,
     isTrending: false
+  },
+  {
+    _id: "prod-7",
+    name: "Apple iPad Air 11-inch M2 (128GB, Wi-Fi)",
+    slug: "apple-ipad-air-11-inch-m2",
+    thumbnail: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800&auto=format&fit=crop&q=80"
+    ],
+    brand: { name: "Apple", slug: "apple" },
+    category: { name: "Tablets", slug: "tablets" },
+    priceRange: { min: 59900, max: 69900, currency: "INR" },
+    ratingStats: {
+      average: 4.7,
+      totalReviews: 245,
+      distribution: { 5: 190, 4: 40, 3: 10, 2: 3, 1: 2 }
+    },
+    description: "The 11-inch iPad Air is powered by the blazing-fast Apple M2 chip, Liquid Retina display, landscape 12MP front camera with Center Stage, and superfast Wi-Fi 6E.",
+    pros: ["M2 speed handles video editing effortlessly", "Pencil Pro support with squeeze gesture", "Vibrant Liquid Retina screen"],
+    cons: ["60Hz refresh rate (no ProMotion)", "Base 128GB fills fast with 4K footage"],
+    specifications: {
+      "Display": "11-inch Liquid Retina IPS Display (2360x1640)",
+      "Processor": "Apple M2 chip with 8-core CPU, 10-core GPU",
+      "Camera": "12MP Wide back camera, landscape 12MP Ultra Wide front",
+      "Audio": "Landscape stereo speakers",
+      "Connectivity": "Wi-Fi 6E, Bluetooth 5.3"
+    },
+    aiSummary: {
+      summary: "Reviewers love the iPad Air M2 for being the sweet spot in power, weight, and price. While lacking ProMotion, its performance in digital drawing and media consumption is stellar.",
+      pros: ["Superb M2 chip performance", "Lightweight & portable", "Apple Pencil Pro integration"],
+      cons: ["60Hz display at this price tier", "Accessories increase total cost significantly"],
+      sentiment: "positive"
+    },
+    isFeatured: true,
+    isTrending: true
+  },
+  {
+    _id: "prod-8",
+    name: "Levi's Men's 511 Slim Fit Stretch Jeans",
+    slug: "levis-mens-511-slim-fit-jeans",
+    thumbnail: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&auto=format&fit=crop&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1542272604-787c3835535d?w=800&auto=format&fit=crop&q=80"
+    ],
+    brand: { name: "Levi's", slug: "levis" },
+    category: { name: "Fashion & Clothing", slug: "fashion-clothing" },
+    priceRange: { min: 2499, max: 3799, currency: "INR" },
+    ratingStats: {
+      average: 4.5,
+      totalReviews: 620,
+      distribution: { 5: 420, 4: 120, 3: 50, 2: 20, 1: 10 }
+    },
+    description: "A modern slim with room to move, the 511 Slim Fit Stretch Jeans are a classic since right now. These jeans are cut close without being too tight for everyday comfort.",
+    pros: ["Comfortable stretch denim fabric", "Timeless modern cut", "Durable stitching and wash longevity"],
+    cons: ["Sizing can vary slightly by wash color"],
+    specifications: {
+      "Material": "99% Cotton, 1% Elastane",
+      "Fit": "Slim from hip to ankle",
+      "Rise": "Low Rise / At Waist",
+      "Closure": "Zip fly with metal shank button",
+      "Care": "Machine wash cold inside out"
+    },
+    aiSummary: {
+      summary: "A modern wardrobe staple praised by hundreds of buyers for reliable denim quality, pleasant stretch, and consistent cut.",
+      pros: ["Great comfort & stretch", "Durable colorfast fabric", "Flattering silhouette"],
+      cons: ["Waist sizing slight variance across finishes"],
+      sentiment: "positive"
+    },
+    isFeatured: false,
+    isTrending: true
+  },
+  {
+    _id: "prod-9",
+    name: "Nike Air Zoom Pegasus 40 Road Running Shoes",
+    slug: "nike-air-zoom-pegasus-40",
+    thumbnail: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&auto=format&fit=crop&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=80"
+    ],
+    brand: { name: "Nike", slug: "nike" },
+    category: { name: "Footwear", slug: "footwear" },
+    priceRange: { min: 9495, max: 11495, currency: "INR" },
+    ratingStats: {
+      average: 4.6,
+      totalReviews: 810,
+      distribution: { 5: 580, 4: 150, 3: 50, 2: 20, 1: 10 }
+    },
+    description: "A springy ride for any run, the Peg's familiar, just-for-you feel returns to help you accomplish your goals with dual Zoom Air units and React foam cushioning.",
+    pros: ["Superb everyday training bounce", "Breathable engineered mesh upper", "True-to-size fit"],
+    cons: ["Not the lightest race-day shoe"],
+    specifications: {
+      "Weight": "Approx. 288g (Men's size 9)",
+      "Cushioning": "Nike React Foam with forefoot & heel Zoom Air",
+      "Drop": "10mm heel-to-toe drop",
+      "Terrain": "Road / Asphalt / Treadmill",
+      "Upper": "Single-layer engineered mesh"
+    },
+    aiSummary: {
+      summary: "Known as the workhorse with wings. Runners adore the Pegasus 40 for its dependable durability, comfortable lockdown, and balanced responsiveness.",
+      pros: ["Reliable daily mileage shoe", "Exceptional outsole durability", "Secure midfoot band"],
+      cons: ["Heavier than carbon-plated racers"],
+      sentiment: "positive"
+    },
+    isFeatured: true,
+    isTrending: false
+  },
+  {
+    _id: "prod-10",
+    name: "Philips Sonicare ProtectiveClean 6100 Electric Toothbrush",
+    slug: "philips-sonicare-protectiveclean-6100",
+    thumbnail: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=600&auto=format&fit=crop&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800&auto=format&fit=crop&q=80"
+    ],
+    brand: { name: "Philips", slug: "philips" },
+    category: { name: "Beauty & Personal Care", slug: "beauty-personal-care" },
+    priceRange: { min: 8999, max: 10999, currency: "INR" },
+    ratingStats: {
+      average: 4.8,
+      totalReviews: 310,
+      distribution: { 5: 260, 4: 35, 3: 10, 2: 3, 1: 2 }
+    },
+    description: "Gentle yet effective sonic cleaning with pressure sensor, 3 modes, and 3 intensities. Whiten teeth in just one week compared to a manual toothbrush.",
+    pros: ["Noticeable dental-clean feeling", "Pressure sensor protects sensitive gums", "2-week battery life per charge"],
+    cons: ["Replacement brush heads are expensive"],
+    specifications: {
+      "Speed": "Up to 62,000 brush movements/min",
+      "Modes": "Clean, White, Gum Care (3 intensities)",
+      "Battery": "Rechargeable Lithium ION (14 days)",
+      "Smart Sensor": "BrushSync head replacement reminder & pressure sensor",
+      "Timer": "Quadpacer and SmarTimer (2 mins)"
+    },
+    aiSummary: {
+      summary: "Dentists and consumers praise the Sonicare 6100 for dramatic plaque removal without gum irritation.",
+      pros: ["Incredible clean feel", "Built-in pressure feedback", "Long battery life"],
+      cons: ["Brush head refill cost"],
+      sentiment: "positive"
+    },
+    isFeatured: false,
+    isTrending: true
+  },
+  {
+    _id: "prod-11",
+    name: "Nescafé Gold Blend Rich & Smooth Instant Coffee (200g Jar)",
+    slug: "nescafe-gold-blend-coffee-200g",
+    thumbnail: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop&q=80",
+    images: [
+      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=800&auto=format&fit=crop&q=80"
+    ],
+    brand: { name: "Nescafé", slug: "nescafe" },
+    category: { name: "Grocery & Essentials", slug: "grocery-essentials" },
+    priceRange: { min: 850, max: 1050, currency: "INR" },
+    ratingStats: {
+      average: 4.7,
+      totalReviews: 480,
+      distribution: { 5: 380, 4: 70, 3: 20, 2: 7, 1: 3 }
+    },
+    description: "Crafted with mountain-grown Arabica beans ground 10 times finer to unlock hidden aromas. A premium rich and smooth golden roast coffee experience.",
+    pros: ["Rich aroma and velvety crema layer", "Noticeably smoother than standard instant blends", "Glass jar keeps freshness locked"],
+    cons: ["Pricier than regular instant coffees"],
+    specifications: {
+      "Roast Type": "Medium Golden Roast",
+      "Coffee Beans": "Blend of mountain-grown Arabica & Robusta",
+      "Form": "Freeze-dried soluble coffee granules",
+      "Net Weight": "200g Glass Jar",
+      "Servings": "Approx. 100 cups"
+    },
+    aiSummary: {
+      summary: "Beloved by coffee drinkers for its refined aroma and absence of bitter aftertaste compared to conventional instant jars.",
+      pros: ["Smooth balanced flavor", "Great aroma upon opening", "Quick preparation"],
+      cons: ["Premium price point"],
+      sentiment: "positive"
+    },
+    isFeatured: false,
+    isTrending: false
   }
 ];
 

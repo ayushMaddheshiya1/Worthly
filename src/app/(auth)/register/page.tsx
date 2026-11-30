@@ -54,7 +54,7 @@ function RegisterForm() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-4">
             <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-              <span className="text-black font-extrabold text-sm">W</span>
+              <span className="text-white font-extrabold text-sm">W</span>
             </div>
             <span className="font-bold text-xl text-text-primary tracking-tight">
               Worthly

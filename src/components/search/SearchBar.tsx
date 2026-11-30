@@ -11,6 +11,9 @@ interface SearchBarProps {
   autoFocus?: boolean;
   large?: boolean;
   defaultValue?: string;
+  /** Optional callback for live/debounced search pages; if omitted, submits navigate to /search?q=... */
+  onSearch?: (value: string) => void;
+  debounceMs?: number;
 }
 
 function SearchBarInner({
@@ -19,12 +22,15 @@ function SearchBarInner({
   autoFocus = false,
   large = false,
   defaultValue = "",
+  onSearch,
+  debounceMs = 350,
 }: SearchBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initial = searchParams.get("q") || defaultValue;
   const [query, setQuery] = useState(initial);
   const inputRef = useRef<HTMLInputElement>(null);
+  const isFirstRender = useRef(true);
 
   useEffect(() => {
     if (autoFocus) {
@@ -32,9 +38,27 @@ function SearchBarInner({
     }
   }, [autoFocus]);
 
+  useEffect(() => {
+    if (!onSearch) return;
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      onSearch(query.trim());
+    }, debounceMs);
+
+    return () => clearTimeout(timer);
+  }, [query, debounceMs, onSearch]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
+    if (onSearch) {
+      onSearch(trimmed);
+      return;
+    }
     if (trimmed) {
       router.push(`/search?q=${encodeURIComponent(trimmed)}`);
     }
@@ -42,6 +66,9 @@ function SearchBarInner({
 
   const handleClear = () => {
     setQuery("");
+    if (onSearch) {
+      onSearch("");
+    }
     inputRef.current?.focus();
   };
 
@@ -81,7 +108,7 @@ function SearchBarInner({
         {large && (
           <button
             type="submit"
-            className="ml-1 h-9 px-4 bg-primary text-black text-sm font-medium rounded-input hover:bg-primary-dark transition-colors flex-shrink-0"
+            className="ml-1 h-9 px-4 bg-primary text-white text-sm font-medium rounded-input hover:bg-primary-dark transition-colors flex-shrink-0"
           >
             Search
           </button>

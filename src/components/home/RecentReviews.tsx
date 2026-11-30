@@ -8,7 +8,7 @@ import { formatRelativeTime } from "@/lib/utils/format";
 
 export default function RecentReviews() {
   return (
-    <section className="py-14 border-b border-white/5">
+    <section className="py-14 border-b border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between mb-8">
           <div>

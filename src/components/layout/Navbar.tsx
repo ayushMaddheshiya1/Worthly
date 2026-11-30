@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils/cn";
-import Button from "@/components/ui/Button";
+import CategoryExplore from "@/components/product/CategoryExplore";
 import { useAuth } from "@/context/AuthContext";
 
 const navLinks = [
@@ -30,6 +30,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const { user, loading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showCategories, setShowCategories] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -41,8 +42,15 @@ export default function Navbar() {
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+
   }, []);
+
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
 
   const getInitials = (name: string) => {
     return name
@@ -54,13 +62,14 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#0a0b0d]/80 backdrop-blur-md">
+    <>
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-white/90 backdrop-blur-md shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
             <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center shadow-md shadow-primary/20">
-              <span className="text-black font-extrabold text-sm">W</span>
+              <span className="text-white font-extrabold text-sm">W</span>
             </div>
             <span className="font-bold text-lg text-text-primary hidden sm:block tracking-tight">
               Worthly
@@ -97,7 +106,13 @@ export default function Navbar() {
             </kbd>
           </Link>
 
-          {/* Right actions */}
+            {/* Explore Categories button */}
+            <button
+              onClick={() => setShowCategories(!showCategories)}
+              className="rounded-md bg-indigo-600 px-3 py-1 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Explore Product Categories
+            </button>
           <div className="flex items-center gap-2">
             <Link
               href="/compare"
@@ -145,7 +160,7 @@ export default function Navbar() {
                           className={cn(
                             "text-3xs uppercase font-extrabold px-1.5 py-0.5 rounded-pill",
                             user.role === "admin"
-                              ? "bg-primary text-black"
+                              ? "bg-primary text-white"
                               : "bg-surface-raised text-text-muted border border-border"
                           )}
                         >
@@ -158,14 +173,14 @@ export default function Navbar() {
                     </div>
 
                     <div className="py-1">
-                      {user.role === "admin" && (
+                      {(user.role === "admin" || user.isEnvAdmin) && (
                         <Link
                           href="/admin"
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-primary font-medium hover:bg-primary/10 transition-colors"
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs text-primary font-semibold hover:bg-primary/10 transition-colors"
                         >
                           <Shield className="h-3.5 w-3.5" />
-                          <span>Admin Dashboard</span>
+                          <span>Admin Panel</span>
                         </Link>
                       )}
                       <Link
@@ -282,10 +297,10 @@ export default function Navbar() {
                       {user.role}
                     </span>
                   </div>
-                  {user.role === "admin" && (
+                  {(user.role === "admin" || user.isEnvAdmin) && (
                     <Link href="/admin" onClick={() => setMobileOpen(false)}>
                       <Button variant="secondary" size="sm" fullWidth className="text-primary">
-                        Admin Dashboard
+                        Admin Panel
                       </Button>
                     </Link>
                   )}
@@ -301,7 +316,7 @@ export default function Navbar() {
                   >
                     Sign Out
                   </Button>
-                </>
+
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <Link href="/login" onClick={() => setMobileOpen(false)}>
@@ -320,6 +335,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
+      {showCategories && <CategoryExplore />}
+</>
   );
 }

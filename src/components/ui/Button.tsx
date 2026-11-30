@@ -29,7 +29,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        "bg-primary text-black hover:bg-primary-dark active:scale-[0.98]",
+        "bg-primary text-white hover:bg-primary-dark shadow-sm active:scale-[0.98]",
       secondary:
         "bg-surface-raised text-text-primary hover:bg-surface-hover border border-border",
       ghost: "text-text-secondary hover:text-text-primary hover:bg-surface-raised",

@@ -64,7 +64,7 @@ export default function Pagination({
             className={cn(
               "h-8 w-8 rounded-input text-sm font-medium transition-colors",
               currentPage === page
-                ? "bg-primary text-black"
+                ? "bg-primary text-white"
                 : "text-text-secondary hover:bg-surface-raised hover:text-text-primary"
             )}
             aria-current={currentPage === page ? "page" : undefined}

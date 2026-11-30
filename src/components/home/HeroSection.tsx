@@ -13,31 +13,30 @@ export default function HeroSection() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
         {/* Mission pill */}
         <div className="flex items-center justify-center mb-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-pill bg-black/50 border border-white/10 text-xs text-text-secondary shadow-lg backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-pill bg-white border border-border text-xs text-text-secondary shadow-card">
             <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-            <span className="font-medium text-text-primary">Not an online store</span>
-            <span className="text-white/20">|</span>
-            <span>Community reviews & AI review intelligence</span>
+            <span className="font-semibold text-primary">Worthly Intelligence</span>
+            <span className="text-border">|</span>
+            <span>Discover. Review. Decide.</span>
           </div>
         </div>
 
         {/* Headline */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-text-primary mb-6 leading-[1.15] drop-shadow-md">
-          Find out if it&apos;s actually{" "}
-          <span className="text-primary underline decoration-primary/40 decoration-wavy underline-offset-8">
-            worth buying.
+        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-text-primary mb-6 leading-[1.15]">
+          Discover Better Products.{" "}
+          <span className="text-primary underline decoration-primary/30 decoration-wavy underline-offset-8">
+            Make Smarter Decisions.
           </span>
         </h1>
 
         {/* Subtitle */}
-        <p className="text-base sm:text-lg text-text-secondary max-w-2xl mx-auto mb-10 leading-relaxed font-light drop-shadow-sm">
-          Cut through scattered opinions and fake ratings. Discover genuine experiences,
-          compare specifications side-by-side, and read AI-synthesized pros & cons
-          before you spend a single rupee.
+        <p className="text-base sm:text-lg text-text-secondary max-w-2xl mx-auto mb-10 leading-relaxed">
+          Explore trusted reviews, compare products side-by-side, and discover
+          AI-synthesized insights on what is truly worth buying.
         </p>
 
         {/* Prominent Search bar */}
-        <div className="max-w-2xl mx-auto mb-6 shadow-2xl">
+        <div className="max-w-2xl mx-auto mb-6 shadow-card-hover rounded-card">
           <SearchBar
             large
             placeholder="Search phones, laptops, headphones, appliances..."
@@ -57,7 +56,7 @@ export default function HeroSection() {
             <Link
               key={item.label}
               href={`/search?q=${encodeURIComponent(item.q)}`}
-              className="px-2.5 py-1 rounded-pill bg-black/40 border border-white/10 hover:border-white/25 hover:text-text-primary transition-all backdrop-blur-sm"
+              className="px-3 py-1 rounded-pill bg-white border border-border hover:border-primary/40 hover:text-primary transition-all shadow-sm"
             >
               {item.label}
             </Link>
@@ -66,8 +65,8 @@ export default function HeroSection() {
 
         {/* 3 Pillars / Value Props */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-16 text-left">
-          <div className="p-5 rounded-card bg-surface/40 border border-white/10 backdrop-blur-md shadow-xl hover:border-primary/40 transition-all group">
-            <div className="h-9 w-9 rounded-input bg-primary/15 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <div className="p-5 rounded-card bg-white border border-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all group">
+            <div className="h-9 w-9 rounded-input bg-primary/10 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <h3 className="font-semibold text-sm text-text-primary mb-1">
@@ -78,20 +77,20 @@ export default function HeroSection() {
             </p>
           </div>
 
-          <div className="p-5 rounded-card bg-surface/40 border border-white/10 backdrop-blur-md shadow-xl hover:border-primary/40 transition-all group">
-            <div className="h-9 w-9 rounded-input bg-primary/15 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <div className="p-5 rounded-card bg-white border border-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all group">
+            <div className="h-9 w-9 rounded-input bg-primary/10 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
               <Cpu className="h-5 w-5" />
             </div>
             <h3 className="font-semibold text-sm text-text-primary mb-1">
               AI Review Synthesis
             </h3>
             <p className="text-xs text-text-muted leading-relaxed">
-              Google Gemini digests hundreds of buyer reviews into punchy pros, cons, and purchase advice.
+              Advanced AI digests hundreds of buyer reviews into punchy pros, cons, and purchase advice.
             </p>
           </div>
 
-          <div className="p-5 rounded-card bg-surface/40 border border-white/10 backdrop-blur-md shadow-xl hover:border-primary/40 transition-all group">
-            <div className="h-9 w-9 rounded-input bg-primary/15 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <div className="p-5 rounded-card bg-white border border-border shadow-card hover:shadow-card-hover hover:border-primary/40 transition-all group">
+            <div className="h-9 w-9 rounded-input bg-primary/10 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
               <Sparkles className="h-5 w-5" />
             </div>
             <h3 className="font-semibold text-sm text-text-primary mb-1">

@@ -1,17 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles, CheckCircle2, XCircle, ThumbsUp } from "lucide-react";
+import { Sparkles, CheckCircle2, XCircle } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 export default function AIFeatureBanner() {
   return (
-    <section className="py-16 border-b border-white/5 bg-surface/30 backdrop-blur-sm relative overflow-hidden">
+    <section className="py-16 border-b border-border bg-white/70 backdrop-blur-sm relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Text */}
           <div className="lg:col-span-6 space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-pill bg-primary/15 border border-primary/30 text-xs font-medium text-primary">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Powered by Google Gemini</span>
+              <span>AI Recommendation Engine</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-text-primary tracking-tight leading-tight">
               Don&apos;t read 500 reviews. Let AI read them for you.

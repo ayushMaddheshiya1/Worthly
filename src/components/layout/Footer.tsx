@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/constants";
+import { usePathname } from "next/navigation";
 
 const footerLinks = {
   Platform: [
@@ -22,15 +24,19 @@ const footerLinks = {
 };
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) {
+    return null;
+  }
   return (
-    <footer className="border-t border-white/10 bg-[#0a0b0d]/85 backdrop-blur-md mt-20">
+    <footer className="border-t border-border bg-white/90 backdrop-blur-md mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand column */}
           <div className="col-span-2 md:col-span-4 lg:col-span-2">
             <Link href="/" className="flex items-center gap-2 mb-4">
               <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <span className="text-black font-bold text-sm">W</span>
+                <span className="text-white font-bold text-sm">W</span>
               </div>
               <span className="font-bold text-lg text-text-primary">
                 Worthly

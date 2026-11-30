@@ -94,7 +94,7 @@ export const REVIEW_SORT_OPTIONS = [
 export const PRODUCTS_PER_PAGE = 24;
 export const REVIEWS_PER_PAGE = 10;
 
-export const MAX_COMPARE_PRODUCTS = 3;
+export const MAX_COMPARE_PRODUCTS = 4;
 export const MIN_REVIEWS_FOR_AI_SUMMARY = 5;
 export const AI_SUMMARY_REVIEW_THRESHOLD = 5;
 

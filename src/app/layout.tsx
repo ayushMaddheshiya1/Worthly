@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { AuthProvider } from "@/context/AuthContext";
+import { CompareProvider } from "@/context/CompareContext";
+import { AiChatProvider } from "@/context/AiChatContext";
+import FloatingCompareBar from "@/components/compare/FloatingCompareBar";
+import CompareShareModal from "@/components/compare/CompareShareModal";
+import WorthlyAiChatbot from "@/components/ai/WorthlyAiChatbot";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -42,36 +47,28 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-[#0a0b0d] text-text-primary antialiased flex flex-col font-sans relative overflow-x-hidden selection:bg-primary/20">
-        {/* ============================================================ */}
-        {/* GLOBAL LUXURY METALLIC RIBBON WALLPAPER LAYER                */}
-        {/* Runs persistently across entire site with zero distortion   */}
-        {/* ============================================================ */}
+      <body className="min-h-screen bg-[#F8FAFC] text-text-primary antialiased flex flex-col font-sans relative overflow-x-hidden selection:bg-primary/20">
+        {/* Soft Light Modern SaaS Ambient Background */}
         <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
-          {/* Base Image Layer from User's uploaded design */}
-          <div
-            className="absolute inset-0 bg-cover bg-right-top md:bg-center bg-no-repeat transition-opacity duration-1000"
-            style={{
-              backgroundImage: "url('/images/bg-metallic.jpg')",
-              filter: "contrast(1.15) brightness(0.88)",
-              opacity: 0.48,
-            }}
-          />
-
-          {/* Luxury Metallic Lighting & Specular Curves Overlays */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-[#0a0b0d] via-transparent to-[#16181d]/50" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_70%_20%,_rgba(255,255,255,0.06),_transparent_70%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_90%,_rgba(245,166,35,0.03),_transparent_50%)]" />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-[#0a0b0d]" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#F5F3FF] via-[#F8FAFC] to-[#EEF2FF]" />
+          <div className="absolute -top-40 right-0 w-[600px] h-[600px] rounded-full bg-purple-200/35 blur-3xl" />
+          <div className="absolute bottom-0 -left-40 w-[500px] h-[500px] rounded-full bg-indigo-200/30 blur-3xl" />
         </div>
 
         {/* Dynamic App Content */}
         <AuthProvider>
-          <div className="relative z-10 flex flex-col min-h-screen">
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
+          <CompareProvider>
+            <AiChatProvider>
+              <div className="relative z-10 flex flex-col min-h-screen">
+                <Navbar />
+                <main className="flex-1">{children}</main>
+                <Footer />
+              </div>
+              <FloatingCompareBar />
+              <CompareShareModal />
+              <WorthlyAiChatbot />
+            </AiChatProvider>
+          </CompareProvider>
         </AuthProvider>
       </body>
     </html>

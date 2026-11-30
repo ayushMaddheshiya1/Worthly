@@ -3,14 +3,25 @@ import { loginSchema } from "@/lib/validations/auth";
 import { getUsersCollection } from "@/lib/db/collections";
 import { verifyPassword } from "@/lib/auth/password";
 import { signSessionToken } from "@/lib/auth/jwt";
-import { SESSION_COOKIE_NAME } from "@/lib/auth/constants";
+import {
+  attachSessionCookie,
+  handleAuthRouteError,
+  parseJsonBody,
+} from "@/lib/auth/session";
+import { isExplicitlyInEnvAllowlist } from "@/lib/auth/admin-guard";
 import type { SafeUser } from "@/types/user";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const parsed = loginSchema.safeParse(body);
+    const body = await parseJsonBody(req);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
 
+    const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -48,13 +59,18 @@ export async function POST(req: Request) {
     }
 
     const userId = user._id!.toString();
+    const isEnvAdmin = isExplicitlyInEnvAllowlist(user.email);
+    const effectiveRole = isEnvAdmin ? "admin" : user.role;
+    const effectiveAdminRole = isEnvAdmin
+      ? user.adminRole || "super_admin"
+      : user.adminRole || null;
 
-    // Create session token
     const token = await signSessionToken({
       userId,
       email: user.email,
       name: user.name,
-      role: user.role,
+      role: effectiveRole,
+      adminRole: effectiveAdminRole,
       image: user.image || null,
     });
 
@@ -62,7 +78,9 @@ export async function POST(req: Request) {
       _id: userId,
       name: user.name,
       email: user.email,
-      role: user.role,
+      role: effectiveRole,
+      adminRole: effectiveAdminRole,
+      isEnvAdmin,
       image: user.image || null,
       bio: user.bio || null,
       createdAt: user.createdAt,
@@ -74,32 +92,9 @@ export async function POST(req: Request) {
       user: safeUser,
     });
 
-    response.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-    });
-
+    attachSessionCookie(response, token);
     return response;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Internal Server Error";
-    console.error("[Login API Error]:", message);
-    const isDbError =
-      message.includes("ECONNREFUSED") ||
-      message.includes("connection") ||
-      message.includes("timed out") ||
-      message.includes("connect");
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: isDbError
-          ? "Database connection unreachable. Please provide a MongoDB Atlas URI in .env.local or start your local MongoDB service."
-          : "Authentication failed. Please try again.",
-      },
-      { status: isDbError ? 503 : 500 }
-    );
+    return handleAuthRouteError(err, "Authentication failed. Please try again.");
   }
 }

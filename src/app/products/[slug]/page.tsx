@@ -4,26 +4,22 @@ import Link from "next/link";
 import {
   Star,
   ExternalLink,
-  Sparkles,
-  CheckCircle2,
-  XCircle,
   Scale,
-  Heart,
-  Share2,
-  ShieldAlert,
-  ThumbsUp,
-  CheckCircle,
   MessageSquarePlus,
-  ArrowRight
+  ArrowRight,
+  Eye,
+  AlertCircle,
 } from "lucide-react";
-import StarRating from "@/components/ui/StarRating";
-import RatingBar from "@/components/ui/RatingBar";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
-import Avatar from "@/components/ui/Avatar";
 import ProductCard from "@/components/product/ProductCard";
-import { SAMPLE_PRODUCTS, SAMPLE_REVIEWS } from "@/lib/sample-data";
+import ProductViewTracker from "@/components/product/ProductViewTracker";
+import ProductReviewsSection from "@/components/review/ProductReviewsSection";
+import AskWorthlyAiButton from "@/components/product/AskWorthlyAiButton";
+import { getProductDetailBySlug, type ProductDetailDTO } from "@/lib/db/products";
+import { productSlugSchema } from "@/lib/validations/product";
 import { formatPrice } from "@/lib/utils/format";
+
+export const dynamic = "force-dynamic";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -31,18 +27,56 @@ interface ProductPageProps {
 
 export async function generateMetadata({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = SAMPLE_PRODUCTS.find((p) => p.slug === slug);
-  if (!product) return { title: "Product Not Found" };
+  if (!productSlugSchema.safeParse(slug).success) {
+    return { title: "Product Not Found" };
+  }
+  try {
+    const product = await getProductDetailBySlug(slug);
+    if (!product) return { title: "Product Not Found" };
 
-  return {
-    title: `${product.name} — Review, Specs & AI Consensus`,
-    description: `Read authentic customer reviews, AI summary pros & cons, and specifications for ${product.name}. Rated ${product.ratingStats.average}★ on Worthly.`,
-  };
+    return {
+      title: `${product.name} — Review, Specs & AI Consensus`,
+      description: `Read authentic customer reviews, AI summary pros & cons, and specifications for ${product.name}. Rated ${product.ratingStats.average}★ on Worthly.`,
+    };
+  } catch {
+    return { title: "Product Details" };
+  }
 }
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = SAMPLE_PRODUCTS.find((p) => p.slug === slug);
+  if (!productSlugSchema.safeParse(slug).success) {
+    notFound();
+  }
+
+  let product: ProductDetailDTO | null = null;
+  let dbError: string | null = null;
+
+  try {
+    product = await getProductDetailBySlug(slug);
+  } catch (err: unknown) {
+    dbError =
+      err instanceof Error
+        ? err.message
+        : "Unable to connect to database.";
+  }
+
+  if (dbError) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-lg mx-auto p-6 rounded-card bg-surface border border-danger/30 text-center">
+          <AlertCircle className="h-8 w-8 text-danger mx-auto mb-3" />
+          <h1 className="text-base font-semibold text-text-primary mb-1">
+            Unable to load product
+          </h1>
+          <p className="text-xs text-text-muted mb-4">{dbError}</p>
+          <Link href="/products" className="text-xs text-primary hover:underline">
+            Back to Products
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (!product) {
     notFound();
@@ -57,18 +91,17 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     description,
     priceRange,
     ratingStats,
-    pros,
-    cons,
     specifications,
-    aiSummary
+    viewCount,
+    reviews,
+    relatedProducts,
   } = product;
-
-  // Reviews matching this product or generic sample
-  const reviews = SAMPLE_REVIEWS;
-  const relatedProducts = SAMPLE_PRODUCTS.filter((p) => p.slug !== slug).slice(0, 3);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Client view tracker — increments viewCount once per session */}
+      <ProductViewTracker slug={slug} />
+
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-2 text-xs text-text-muted mb-6">
         <Link href="/" className="hover:text-text-primary">Home</Link>
@@ -88,14 +121,20 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             style={{ position: "relative" }}
             className="relative h-80 sm:h-96 w-full rounded-card bg-surface border border-border overflow-hidden"
           >
-            <Image
-              src={images[0] || thumbnail}
-              alt={name}
-              fill
-              className="object-contain p-6"
-              priority
-              sizes="(max-width: 768px) 100vw, 40vw"
-            />
+            {images[0] || thumbnail ? (
+              <Image
+                src={images[0] || thumbnail}
+                alt={name}
+                fill
+                className="object-contain p-6"
+                priority
+                sizes="(max-width: 768px) 100vw, 40vw"
+              />
+            ) : (
+              <div className="flex items-center justify-center h-full text-text-muted text-5xl">
+                📦
+              </div>
+            )}
           </div>
           {images.length > 1 && (
             <div className="flex gap-3">
@@ -143,7 +182,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <span className="text-xs text-text-muted">/ 5.0</span>
               </div>
               <span className="text-xs text-text-muted">
-                Based on <span className="font-semibold text-text-secondary">{ratingStats.totalReviews.toLocaleString()}</span> genuine community ratings
+                Based on{" "}
+                <span className="font-semibold text-text-secondary">
+                  {ratingStats.totalReviews.toLocaleString()}
+                </span>{" "}
+                genuine community ratings
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                <Eye className="h-3.5 w-3.5" />
+                <span>{viewCount.toLocaleString()} views</span>
               </span>
             </div>
 
@@ -177,6 +224,15 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           {/* Action Row & External Retailer Links */}
           <div className="space-y-4 pt-4 border-t border-border">
             <div className="flex flex-wrap items-center gap-3">
+              <AskWorthlyAiButton
+                product={{
+                  _id: product._id,
+                  name,
+                  slug,
+                  brand: brand.name,
+                  thumbnail,
+                }}
+              />
               <Link href={`/compare?p1=${slug}`} className="flex-1 min-w-[160px]">
                 <Button variant="secondary" size="md" fullWidth>
                   <Scale className="h-4 w-4" />
@@ -184,7 +240,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 </Button>
               </Link>
               <Link href="#reviews" className="flex-1 min-w-[160px]">
-                <Button variant="primary" size="md" fullWidth>
+                <Button variant="outline" size="md" fullWidth>
                   <MessageSquarePlus className="h-4 w-4" />
                   Write a Review
                 </Button>
@@ -228,193 +284,37 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </div>
       </div>
 
-      {/* AI Review Summary (Powered by Google Gemini API) */}
-      <section className="mb-12">
-        <div className="p-6 sm:p-8 rounded-card bg-surface border border-primary/30 relative overflow-hidden shadow-glow">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-border mb-6">
-            <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-input bg-primary/20 text-primary flex items-center justify-center">
-                <Sparkles className="h-4 w-4" />
-              </div>
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
-                  AI Review Consensus
-                  <span className="text-2xs font-normal text-text-muted px-2 py-0.5 rounded-pill bg-surface-raised border border-border">
-                    Gemini 1.5 Pro
-                  </span>
-                </h2>
-                <p className="text-2xs text-text-muted">
-                  Grounded in {ratingStats.totalReviews} verified community submissions
-                </p>
-              </div>
-            </div>
-
-            <Badge variant={aiSummary.sentiment === "positive" ? "success" : "warning"}>
-              Sentiment: {aiSummary.sentiment.toUpperCase()}
-            </Badge>
-          </div>
-
-          <p className="text-sm text-text-secondary leading-relaxed mb-6 font-light">
-            {aiSummary.summary}
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Pros */}
-            <div className="p-4 rounded-input bg-surface-raised border border-border">
-              <h3 className="text-xs font-semibold text-success flex items-center gap-1.5 mb-2.5">
-                <CheckCircle2 className="h-4 w-4" />
-                Frequently Praised Strengths
-              </h3>
-              <ul className="space-y-1.5 text-xs text-text-secondary">
-                {aiSummary.pros.map((pro, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="text-success font-bold">•</span>
-                    <span>{pro}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Cons */}
-            <div className="p-4 rounded-input bg-surface-raised border border-border">
-              <h3 className="text-xs font-semibold text-danger flex items-center gap-1.5 mb-2.5">
-                <XCircle className="h-4 w-4" />
-                Frequently Noted Disadvantages
-              </h3>
-              <ul className="space-y-1.5 text-xs text-text-secondary">
-                {aiSummary.cons.map((con, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="text-danger font-bold">•</span>
-                    <span>{con}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Specifications Table */}
-      <section className="mb-12">
-        <h2 className="text-xl font-bold text-text-primary tracking-tight mb-4">
-          Technical Specifications
-        </h2>
-        <div className="rounded-card bg-surface border border-border overflow-hidden">
-          <div className="divide-y divide-border">
-            {Object.entries(specifications).map(([key, value]) => (
-              <div key={key} className="grid grid-cols-1 sm:grid-cols-3 p-3.5 text-xs sm:text-sm">
-                <span className="font-medium text-text-secondary">{key}</span>
-                <span className="sm:col-span-2 text-text-primary font-normal mt-0.5 sm:mt-0">
-                  {String(value)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Rating Breakdown & Community Reviews Section */}
-      <section id="reviews" className="mb-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-border">
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">
-              Community Ratings & Experiences
-            </h2>
-            <p className="text-xs sm:text-sm text-text-muted mt-1">
-              Transparent feedback submitted by registered Worthly members
-            </p>
-          </div>
-          <Link href="/login">
-            <Button variant="primary" size="sm">
-              <MessageSquarePlus className="h-3.5 w-3.5" />
-              Write Review
-            </Button>
-          </Link>
-        </div>
-
-        {/* Rating Breakdown Card */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 rounded-card bg-surface border border-border mb-8">
-          <div className="md:col-span-4 flex flex-col items-center justify-center text-center p-4 border-b md:border-b-0 md:border-r border-border">
-            <span className="text-5xl font-extrabold text-text-primary mb-2">
-              {ratingStats.average.toFixed(1)}
-            </span>
-            <StarRating rating={ratingStats.average} size="lg" className="mb-2" />
-            <p className="text-xs text-text-muted">
-              {ratingStats.totalReviews.toLocaleString()} total reviews
-            </p>
-          </div>
-
-          <div className="md:col-span-8 flex flex-col justify-center space-y-2 p-2">
-            {[5, 4, 3, 2, 1].map((star) => (
-              <RatingBar
-                key={star}
-                star={star}
-                count={ratingStats.distribution[star as keyof typeof ratingStats.distribution] || 0}
-                total={ratingStats.totalReviews}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Reviews List */}
-        <div className="space-y-4">
-          {reviews.map((rev, idx) => (
-            <article key={idx} className="p-6 rounded-card bg-surface border border-border">
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-center gap-3">
-                  <Avatar src={rev.user.image} fallback={rev.user.name} size="md" />
-                  <div>
-                    <h3 className="text-sm font-semibold text-text-primary">
-                      {rev.user.name}
-                    </h3>
-                    <div className="flex items-center gap-2 text-2xs text-text-muted">
-                      <span>October 2026</span>
-                      {rev.isVerifiedPurchase && (
-                        <span className="inline-flex items-center gap-1 text-success font-medium">
-                          <CheckCircle className="h-3 w-3" />
-                          Verified Buyer
-                        </span>
-                      )}
-                    </div>
-                  </div>
+      {Object.keys(specifications).length > 0 && (
+        <section className="mb-12">
+          <h2 className="text-xl font-bold text-text-primary tracking-tight mb-4">
+            Technical Specifications
+          </h2>
+          <div className="rounded-card bg-surface border border-border overflow-hidden">
+            <div className="divide-y divide-border">
+              {Object.entries(specifications).map(([key, value]) => (
+                <div key={key} className="grid grid-cols-1 sm:grid-cols-3 p-3.5 text-xs sm:text-sm">
+                  <span className="font-medium text-text-secondary">{key}</span>
+                  <span className="sm:col-span-2 text-text-primary font-normal mt-0.5 sm:mt-0">
+                    {String(value)}
+                  </span>
                 </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
-                <StarRating rating={rev.rating} size="sm" />
-              </div>
-
-              <h4 className="font-semibold text-sm text-text-primary mb-2">
-                &ldquo;{rev.title}&rdquo;
-              </h4>
-              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed mb-4">
-                {rev.body}
-              </p>
-
-              {rev.pros.length > 0 && (
-                <div className="mb-2 text-xs">
-                  <span className="font-semibold text-success mr-2">PROS:</span>
-                  <span className="text-text-muted">{rev.pros.join(" • ")}</span>
-                </div>
-              )}
-              {rev.cons.length > 0 && (
-                <div className="mb-4 text-xs">
-                  <span className="font-semibold text-danger mr-2">CONS:</span>
-                  <span className="text-text-muted">{rev.cons.join(" • ")}</span>
-                </div>
-              )}
-
-              <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-text-muted">
-                <button className="inline-flex items-center gap-1.5 text-text-muted hover:text-text-primary transition-colors">
-                  <ThumbsUp className="h-3.5 w-3.5" />
-                  <span>Helpful ({rev.helpfulVotes})</span>
-                </button>
-                <button className="text-text-muted hover:text-danger text-2xs transition-colors">
-                  Report review
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      {/* Rating Breakdown & Interactive Community Reviews Section */}
+      <ProductReviewsSection
+        productId={product._id}
+        productSlug={slug}
+        productName={name}
+        productThumbnail={thumbnail}
+        productBrand={brand}
+        initialRatingStats={ratingStats}
+        initialReviews={reviews}
+      />
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (

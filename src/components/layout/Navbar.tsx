@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils/cn";
-import CategoryExplore from "@/components/product/CategoryExplore";
+import Button from "@/components/ui/Button";
 import { useAuth } from "@/context/AuthContext";
 
 const navLinks = [
@@ -30,7 +30,6 @@ export default function Navbar() {
   const pathname = usePathname();
   const { user, loading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showCategories, setShowCategories] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
@@ -107,12 +106,12 @@ export default function Navbar() {
           </Link>
 
             {/* Explore Categories button */}
-            <button
-              onClick={() => setShowCategories(!showCategories)}
+            <Link
+              href="/categories"
               className="rounded-md bg-indigo-600 px-3 py-1 text-sm font-medium text-white hover:bg-indigo-700"
             >
               Explore Product Categories
-            </button>
+            </Link>
           <div className="flex items-center gap-2">
             <Link
               href="/compare"
@@ -253,7 +252,8 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-      </div>
+        </div>
+      </header>
 
       {/* Mobile menu */}
       {mobileOpen && (
@@ -316,7 +316,7 @@ export default function Navbar() {
                   >
                     Sign Out
                   </Button>
-
+                </>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <Link href="/login" onClick={() => setMobileOpen(false)}>
@@ -335,7 +335,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-      {showCategories && <CategoryExplore />}
 </>
   );
 }

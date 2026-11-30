@@ -5,9 +5,6 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { useAdminAuth } from "@/components/admin/AdminGuard"
 import { cn } from "@/lib/utils/cn"
 import { CheckSquare, Square, Trash2, Archive } from "lucide-react"
-import ProductTable from "@/components/admin/ProductTable"
-import BulkActionMenu from "@/components/admin/BulkActionMenu"
-import ConfirmationModal from "@/components/admin/ConfirmationModal"
 
 export default function ProductsPage() {
   const { can } = useAdminAuth()
@@ -121,11 +118,44 @@ export default function ProductsPage() {
       </div>
 
       {/* Table */}
-      <ProductTable
-        products={products}
-        selectedIds={selectedIds}
-        onToggleSelect={toggleSelect}
-      />
+      <div className="overflow-x-auto rounded-xl border border-border bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-border bg-surface text-text-secondary">
+            <tr>
+              <th className="p-3" aria-label="Select product" />
+              <th className="p-3">Product</th>
+              <th className="p-3">Price</th>
+              <th className="p-3">Status</th>
+              <th className="p-3">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            {products.map((product) => {
+              const id = product._id?.toString() ?? product.id
+              return (
+                <tr key={id} className="border-b border-border last:border-0">
+                  <td className="p-3">
+                    <button
+                      type="button"
+                      aria-label={`${selectedIds.has(id) ? "Deselect" : "Select"} ${product.name}`}
+                      onClick={() => toggleSelect(id)}
+                    >
+                      {selectedIds.has(id) ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
+                    </button>
+                  </td>
+                  <td className="p-3 font-medium">{product.name}</td>
+                  <td className="p-3">{product.price}</td>
+                  <td className="p-3 capitalize">{product.status ?? "active"}</td>
+                  <td className="p-3">{product.createdAt ? new Date(product.createdAt).toLocaleDateString() : "—"}</td>
+                </tr>
+              )
+            })}
+            {products.length === 0 && (
+              <tr><td className="p-6 text-center text-text-muted" colSpan={5}>No products found.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {/* Pagination */}
       <div className="flex justify-between items-center mt-4">
@@ -152,12 +182,16 @@ export default function ProductsPage() {
 
       {/* Confirmation Modal */}
       {showConfirm && (
-        <ConfirmationModal
-          title={`${bulkAction === "delete" ? "Delete" : "Archive"} ${selectedIds.size} product(s)`}
-          message={`Are you sure you want to ${bulkAction} the selected product(s)? This action cannot be undone.`}
-          onConfirm={confirmAction}
-          onCancel={() => setShowConfirm(false)}
-        />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="presentation">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+            <h2 id="confirm-title" className="text-lg font-semibold">{bulkAction === "delete" ? "Delete" : "Archive"} {selectedIds.size} product(s)?</h2>
+            <p className="mt-2 text-sm text-text-muted">Are you sure you want to {bulkAction} the selected products?</p>
+            <div className="mt-5 flex justify-end gap-3">
+              <button className="rounded-input border px-4 py-2 text-sm" onClick={() => setShowConfirm(false)}>Cancel</button>
+              <button className="rounded-input bg-primary px-4 py-2 text-sm text-white" onClick={confirmAction}>Confirm</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -2,12 +2,10 @@ import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import GithubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { MongoDBAdapter } from "@next-auth/mongodb-adapter";
-import clientPromise from "@/lib/mongodb"; // assumes you have a mongodb client helper
 
-export const authOptions = {
-  // Use MongoDB to store sessions & users (you can keep your existing collections)
-  adapter: MongoDBAdapter(clientPromise),
+const { handlers } = NextAuth({
+  // Use JWT sessions so authentication does not depend on a separate adapter.
+  session: { strategy: "jwt" as const },
   providers: [
     // Google OAuth
     GoogleProvider({
@@ -30,11 +28,13 @@ export const authOptions = {
         // Re‑use the existing helper to verify the user
         const { getUsersCollection } = await import("@/lib/db/collections");
         const { verifyPassword } = await import("@/lib/auth/password");
-        if (!credentials) return null;
+        const email = String(credentials?.email ?? "");
+        const password = String(credentials?.password ?? "");
+        if (!email || !password) return null;
         const users = await getUsersCollection();
-        const user = await users.findOne({ email: credentials.email });
+        const user = await users.findOne({ email });
         if (!user || !user.passwordHash) return null;
-        const isMatch = await verifyPassword(credentials.password, user.passwordHash);
+        const isMatch = await verifyPassword(password, user.passwordHash);
         if (!isMatch) return null;
         // Attach the admin‑allowlist flag for consistency with your custom login route
         const { isExplicitlyInEnvAllowlist } = await import("@/lib/auth/admin-guard");
@@ -64,7 +64,7 @@ export const authOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        session.user.role = token.role as string;
+        (session.user as any).role = token.role as string;
         (session.user as any).adminRole = token.adminRole;
         (session.user as any).isEnvAdmin = token.isEnvAdmin;
       }
@@ -76,8 +76,6 @@ export const authOptions = {
     // Use the existing custom sign‑in page if you have one, otherwise fallback to NextAuth UI
     // signIn: "/auth/signin",
   },
-};
+});
 
-// Next.js 13 App Router expects GET and POST handlers
-export const GET = NextAuth(authOptions);
-export const POST = NextAuth(authOptions);
+export const { GET, POST } = handlers;

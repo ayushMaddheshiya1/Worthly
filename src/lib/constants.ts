@@ -5,6 +5,10 @@ export const APP_TAGLINE = "Is It Worth It?";
 export const APP_DESCRIPTION =
   "Discover genuine product reviews, compare alternatives, and make informed purchasing decisions with AI-powered insights.";
 
+// Official Apple newsroom image for the iPhone 16 Pro lineup.
+export const IPHONE_16_PRO_MAX_IMAGE =
+  "https://www.apple.com/newsroom/images/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/article/Apple-iPhone-16-Pro-finish-lineup-240909_big.jpg.large.jpg";
+
 export const CATEGORIES = [
   {
     name: "Smartphones",

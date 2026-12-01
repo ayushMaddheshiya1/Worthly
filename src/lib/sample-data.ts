@@ -1,6 +1,7 @@
 import { ProductCard } from "@/types/product";
 import { ReviewPopulated } from "@/types/review";
 import type { ObjectId } from "mongodb";
+import { IPHONE_16_PRO_MAX_IMAGE } from "@/lib/constants";
 
 const mockId = (id: string) => id as unknown as ObjectId;
 
@@ -21,11 +22,8 @@ export const SAMPLE_PRODUCTS: (ProductCard & {
     _id: "prod-1",
     name: "Apple iPhone 16 Pro Max (256GB, Desert Titanium)",
     slug: "apple-iphone-16-pro-max",
-    thumbnail: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600&auto=format&fit=crop&q=80",
-    images: [
-      "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=800&auto=format&fit=crop&q=80"
-    ],
+    thumbnail: IPHONE_16_PRO_MAX_IMAGE,
+    images: [IPHONE_16_PRO_MAX_IMAGE],
     brand: { name: "Apple", slug: "apple" },
     category: { name: "Smartphones", slug: "smartphones" },
     priceRange: { min: 144900, max: 154900, currency: "INR" },
@@ -428,7 +426,7 @@ export const SAMPLE_REVIEWS: ReviewPopulated[] = [
       _id: mockId("prod-1"),
       name: "Apple iPhone 16 Pro Max",
       slug: "apple-iphone-16-pro-max",
-      thumbnail: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=200&auto=format&fit=crop&q=80"
+      thumbnail: IPHONE_16_PRO_MAX_IMAGE
     },
     createdAt: new Date("2026-10-14"),
     updatedAt: new Date("2026-10-14")

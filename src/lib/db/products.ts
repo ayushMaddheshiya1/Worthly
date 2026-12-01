@@ -19,6 +19,7 @@ import type {
   ProductCard,
   RatingStats,
 } from "@/types/product";
+import { IPHONE_16_PRO_MAX_IMAGE } from "@/lib/constants";
 
 export interface ProductComparisonItem extends ProductCard {
   description: string;
@@ -149,7 +150,9 @@ function serializeProductCard(
     _id: doc._id!.toString(),
     name: doc.name,
     slug: doc.slug,
-    thumbnail: doc.thumbnail,
+    thumbnail: doc.slug === "apple-iphone-16-pro-max"
+      ? IPHONE_16_PRO_MAX_IMAGE
+      : doc.thumbnail,
     brand: {
       name: brand?.name || "Brand",
       slug: brand?.slug || "brand",
@@ -394,8 +397,12 @@ export async function getProductDetailBySlug(
     name: product.name,
     slug: product.slug,
     description: product.description,
-    thumbnail: product.thumbnail,
-    images: product.images || [],
+    thumbnail: product.slug === "apple-iphone-16-pro-max"
+      ? IPHONE_16_PRO_MAX_IMAGE
+      : product.thumbnail,
+    images: product.slug === "apple-iphone-16-pro-max"
+      ? [IPHONE_16_PRO_MAX_IMAGE]
+      : product.images || [],
     specifications: product.specifications || {},
     tags: product.tags || [],
     priceRange: product.priceRange,

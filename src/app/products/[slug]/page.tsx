@@ -18,6 +18,7 @@ import AskWorthlyAiButton from "@/components/product/AskWorthlyAiButton";
 import { getProductDetailBySlug, type ProductDetailDTO } from "@/lib/db/products";
 import { productSlugSchema } from "@/lib/validations/product";
 import { formatPrice } from "@/lib/utils/format";
+import { IPHONE_16_PRO_MAX_IMAGE } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -96,6 +97,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     reviews,
     relatedProducts,
   } = product;
+  // Older seeded records may still contain the previous broken gallery URL.
+  const galleryImages = slug === "apple-iphone-16-pro-max"
+    ? [IPHONE_16_PRO_MAX_IMAGE]
+    : images;
+  const galleryThumbnail = slug === "apple-iphone-16-pro-max"
+    ? galleryImages[0]
+    : thumbnail;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -121,9 +129,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             style={{ position: "relative" }}
             className="relative h-80 sm:h-96 w-full rounded-card bg-surface border border-border overflow-hidden"
           >
-            {images[0] || thumbnail ? (
+            {galleryImages[0] || galleryThumbnail ? (
               <Image
-                src={images[0] || thumbnail}
+                src={galleryImages[0] || galleryThumbnail}
                 alt={name}
                 fill
                 className="object-contain p-6"
@@ -136,9 +144,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
             )}
           </div>
-          {images.length > 1 && (
+          {galleryImages.length > 1 && (
             <div className="flex gap-3">
-              {images.map((img, idx) => (
+              {galleryImages.map((img, idx) => (
                 <div
                   key={idx}
                   style={{ position: "relative" }}
@@ -230,7 +238,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   name,
                   slug,
                   brand: brand.name,
-                  thumbnail,
+                  thumbnail: galleryThumbnail,
                 }}
               />
               <Link href={`/compare?p1=${slug}`} className="flex-1 min-w-[160px]">
@@ -258,7 +266,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href={`https://www.amazon.in/s?k=${encodeURIComponent(name)}`}
+                  href={slug === "apple-iphone-16-pro-max"
+                    ? "https://www.amazon.in/dp/B0DGHYDZR9"
+                    : `https://www.amazon.in/s?k=${encodeURIComponent(name)}`}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   className="px-3 py-1.5 rounded-input bg-surface border border-border text-text-primary hover:border-primary text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
@@ -310,7 +320,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         productId={product._id}
         productSlug={slug}
         productName={name}
-        productThumbnail={thumbnail}
+        productThumbnail={galleryThumbnail}
         productBrand={brand}
         initialRatingStats={ratingStats}
         initialReviews={reviews}

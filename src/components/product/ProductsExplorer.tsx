@@ -166,7 +166,6 @@ export default function ProductsExplorer({
           </div>
           <div className="w-full md:w-80">
             <SearchBar
-              key={search}
               defaultValue={search}
               placeholder="Filter products by name..."
               onSearch={handleDebouncedSearch}

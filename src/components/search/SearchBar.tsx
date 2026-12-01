@@ -29,8 +29,15 @@ function SearchBarInner({
   const searchParams = useSearchParams();
   const initial = searchParams.get("q") || defaultValue;
   const [query, setQuery] = useState(initial);
+  const [lastInitial, setLastInitial] = useState(initial);
   const inputRef = useRef<HTMLInputElement>(null);
   const isFirstRender = useRef(true);
+
+  // Keep browser back/forward navigation in sync without remounting the input.
+  if (initial !== lastInitial) {
+    setLastInitial(initial);
+    setQuery(initial);
+  }
 
   useEffect(() => {
     if (autoFocus) {

@@ -272,7 +272,6 @@ export default function SearchResultsClient() {
 
         <div className="shadow-lg">
           <SearchBar
-            key={query}
             large
             defaultValue={query}
             placeholder="Search or ask AI about any product..."

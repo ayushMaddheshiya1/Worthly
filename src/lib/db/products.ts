@@ -503,9 +503,17 @@ export async function getBrandsList(): Promise<BrandSummaryDTO[]> {
     .sort({ name: 1 })
     .toArray();
 
-  return brands.map((b) => ({
-    _id: b._id!.toString(),
-    name: b.name,
-    slug: b.slug,
-  }));
+  const uniqueBrands = new Map<string, BrandSummaryDTO>();
+  for (const brand of brands) {
+    const slug = brand.slug?.trim();
+    if (!slug || uniqueBrands.has(slug.toLowerCase())) continue;
+
+    uniqueBrands.set(slug.toLowerCase(), {
+      _id: brand._id!.toString(),
+      name: brand.name,
+      slug,
+    });
+  }
+
+  return [...uniqueBrands.values()];
 }

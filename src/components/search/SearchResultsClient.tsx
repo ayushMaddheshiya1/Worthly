@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import ProductCard from "@/components/product/ProductCard";
 import SearchBar from "@/components/search/SearchBar";
 import Pagination from "@/components/ui/Pagination";
@@ -14,7 +14,64 @@ import AiProductReviewCard from "@/components/ai/AiProductReviewCard";
 import type { CategorySummaryDTO } from "@/lib/db/products";
 import type { ProductCard as ProductCardType } from "@/types/product";
 import type { GeminiProductAnalysis } from "@/lib/ai/gemini";
-import { Sparkles } from "lucide-react";
+import { History, Sparkles } from "lucide-react";
+
+const SEARCH_HISTORY_KEY = "worthly:search-history:v1";
+const SEARCH_HISTORY_LIMIT = 8;
+const SEARCH_HISTORY_EVENT = "worthly:search-history-change";
+const EMPTY_SEARCH_HISTORY: string[] = [];
+let cachedHistoryRaw: string | null = null;
+let cachedHistory: string[] = EMPTY_SEARCH_HISTORY;
+
+function getSearchHistorySnapshot() {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+  } catch {
+    return EMPTY_SEARCH_HISTORY;
+  }
+  if (raw === cachedHistoryRaw) return cachedHistory;
+
+  cachedHistoryRaw = raw;
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    cachedHistory = Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === "string").slice(0, SEARCH_HISTORY_LIMIT)
+      : EMPTY_SEARCH_HISTORY;
+  } catch {
+    cachedHistory = EMPTY_SEARCH_HISTORY;
+  }
+  return cachedHistory;
+}
+
+function subscribeToSearchHistory(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(SEARCH_HISTORY_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(SEARCH_HISTORY_EVENT, onChange);
+  };
+}
+
+function saveSearchHistory(history: string[]) {
+  try {
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // Search still works when browser storage is unavailable.
+  }
+  cachedHistoryRaw = null;
+  window.dispatchEvent(new Event(SEARCH_HISTORY_EVENT));
+}
+
+function clearSavedSearchHistory() {
+  try {
+    localStorage.removeItem(SEARCH_HISTORY_KEY);
+  } catch {
+    // Keep the in-memory history cleared if storage is unavailable.
+  }
+  cachedHistoryRaw = null;
+  window.dispatchEvent(new Event(SEARCH_HISTORY_EVENT));
+}
 
 export default function SearchResultsClient() {
   const router = useRouter();
@@ -31,17 +88,22 @@ export default function SearchResultsClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const searchHistory = useSyncExternalStore(
+    subscribeToSearchHistory,
+    getSearchHistorySnapshot,
+    () => EMPTY_SEARCH_HISTORY
+  );
 
   // --- AI state ---
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiData, setAiData] = useState<GeminiProductAnalysis | null>(null);
-  const [aiRetryCount, setAiRetryCount] = useState(0);
-  // Track last queried AI term via ref to avoid setState-in-effect lint error
-  const aiQueriedRef = useRef<string>("");
+  const [aiRequest, setAiRequest] = useState<{ id: number; query: string } | null>(null);
+  const aiRequestIdRef = useRef(0);
+  const aiStartedRequestIdRef = useRef(0);
 
   const updateSearchUrl = useCallback(
-    (updates: Record<string, string | null>, resetPage = true) => {
+    (updates: Record<string, string | null>, resetPage = true, replace = false) => {
       const next = new URLSearchParams(searchParams.toString());
       for (const [key, val] of Object.entries(updates)) {
         if (!val) next.delete(key);
@@ -49,10 +111,24 @@ export default function SearchResultsClient() {
       }
       if (resetPage) next.delete("page");
       const qs = next.toString();
-      router.push(qs ? `/search?${qs}` : "/search", { scroll: false });
+      const href = qs ? `/search?${qs}` : "/search";
+      if (replace) router.replace(href, { scroll: false });
+      else router.push(href, { scroll: false });
     },
     [router, searchParams]
   );
+
+  useEffect(() => {
+    if (!query) return;
+    const currentHistory = getSearchHistorySnapshot();
+    const nextHistory = [query, ...currentHistory.filter((item) => item.toLowerCase() !== query.toLowerCase())]
+      .slice(0, SEARCH_HISTORY_LIMIT);
+    saveSearchHistory(nextHistory);
+  }, [query]);
+
+  const clearSearchHistory = useCallback(() => {
+    clearSavedSearchHistory();
+  }, []);
 
   // ---- DB search effect ----
   useEffect(() => {
@@ -85,10 +161,10 @@ export default function SearchResultsClient() {
           setTotalPages(json.pagination?.totalPages ?? 0);
           setError(null);
           setLoading(false);
-          // Reset AI state only inside async callback, never synchronously
+          // Clear any previous recommendation when the search results change.
+          setAiLoading(false);
           setAiData(null);
           setAiError(null);
-          aiQueriedRef.current = "";
         }
       })
       .catch((err: unknown) => {
@@ -114,62 +190,65 @@ export default function SearchResultsClient() {
     return () => controller.abort();
   }, []);
 
-  // ---- Trigger AI when no DB results for a text query ----
+  // ---- Trigger AI only after the user requests a recommendation ----
   useEffect(() => {
-    // Only trigger when: search is done, no DB hits, we have a text query, no category filter
+    if (!aiRequest || aiRequest.query !== query) return;
     if (loading) return;
     if (error) return;
     if (!query || category) return;
     if (results.length > 0) return;
-    // Use ref to avoid re-triggering for the same query without setState-in-effect
-    if (aiQueriedRef.current === query) return;
-
-    // Mark as queried immediately via ref (no setState, no extra render)
-    aiQueriedRef.current = query;
+    if (aiStartedRequestIdRef.current === aiRequest.id) return;
+    aiStartedRequestIdRef.current = aiRequest.id;
 
     setAiLoading(true);
     setAiError(null);
     setAiData(null);
+    const controller = new AbortController();
 
     fetch("/api/ai/product-review", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),
+      signal: controller.signal,
     })
       .then(async (res) => {
         const json = await res.json();
         if (!res.ok || !json.success) {
           throw new Error(json.error || "AI analysis failed.");
         }
-        setAiData(json.data);
-        setAiError(null);
+        if (!controller.signal.aborted) {
+          setAiData(json.data);
+          setAiError(null);
+        }
       })
       .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
         setAiError(
           err instanceof Error ? err.message : "AI analysis failed. Please retry."
         );
       })
       .finally(() => {
-        setAiLoading(false);
+        if (!controller.signal.aborted) setAiLoading(false);
       });
-  }, [loading, error, results, query, category, aiRetryCount]);
+
+    return () => controller.abort();
+  }, [aiRequest, loading, error, results, query, category]);
 
   const handleDebouncedSearch = useCallback(
     (value: string) => {
       if (value !== query) {
         setLoading(true);
-        updateSearchUrl({ q: value || null });
+        updateSearchUrl({ q: value || null }, true, true);
       }
     },
     [query, updateSearchUrl]
   );
 
-  const handleAiRetry = () => {
-    // Reset ref and increment retry count so the effect re-runs immediately
-    aiQueriedRef.current = "";
+  const handleAiRequest = () => {
+    const id = ++aiRequestIdRef.current;
     setAiError(null);
     setAiData(null);
-    setAiRetryCount((c) => c + 1);
+    setAiRequest({ id, query });
   };
 
   const isFiltered = Boolean(query || category);
@@ -195,12 +274,39 @@ export default function SearchResultsClient() {
           <SearchBar
             key={query}
             large
-            autoFocus
             defaultValue={query}
             placeholder="Search or ask AI about any product..."
             onSearch={handleDebouncedSearch}
           />
         </div>
+
+        {!query && searchHistory.length > 0 && (
+          <section className="mt-5 text-left" aria-label="Recent searches">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="flex items-center gap-2 text-xs font-semibold text-text-muted">
+                <History className="h-3.5 w-3.5" /> Recent searches
+              </h2>
+              <button
+                type="button"
+                onClick={clearSearchHistory}
+                className="text-xs text-text-muted hover:text-text-primary transition-colors"
+              >
+                Clear history
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {searchHistory.map((term) => (
+                <Link
+                  key={term}
+                  href={`/search?q=${encodeURIComponent(term)}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill bg-surface border border-border text-xs text-text-secondary hover:text-text-primary hover:border-primary transition-colors"
+                >
+                  {term}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Category Filter Pills */}
@@ -317,12 +423,12 @@ export default function SearchResultsClient() {
             </h3>
             {query && !category ? (
               <p className="text-xs text-text-muted mb-2">
-                Generating an{" "}
+                Get an optional{" "}
                 <span className="text-primary font-medium inline-flex items-center gap-1">
                   <Sparkles className="h-3 w-3" />
                   AI Recommendation
                 </span>{" "}
-                below…
+                for this product.
               </p>
             ) : (
               <>
@@ -347,13 +453,29 @@ export default function SearchResultsClient() {
 
           {/* AI Review section — only for text queries without category filter */}
           {showAiSection && (
-            <AiProductReviewCard
-              query={query}
-              loading={aiLoading}
-              error={aiError}
-              data={aiData}
-              onRetry={handleAiRetry}
-            />
+            aiRequest?.query === query ? (
+              <AiProductReviewCard
+                query={query}
+                loading={aiLoading}
+                error={aiError}
+                data={aiData}
+                onRetry={handleAiRequest}
+              />
+            ) : (
+              <div className="mt-6 flex flex-col items-center gap-3 text-center">
+                <p className="text-sm text-text-muted">
+                  Want an AI powered review for this product?
+                </p>
+                <button
+                  type="button"
+                  onClick={handleAiRequest}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-input bg-primary text-white text-sm font-medium hover:bg-primary-dark transition-colors"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Get AI Recommendation
+                </button>
+              </div>
+            )
           )}
         </>
       )}

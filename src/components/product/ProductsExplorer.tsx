@@ -232,7 +232,7 @@ export default function ProductsExplorer({
           >
             <option value="">All Brands</option>
             {brands.map((b) => (
-              <option key={b.slug} value={b.slug}>
+              <option key={b._id} value={b.slug}>
                 {b.name}
               </option>
             ))}
